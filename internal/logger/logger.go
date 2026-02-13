@@ -3,28 +3,18 @@ package logger
 import (
 	"log/slog"
 	"os"
-	"strings"
 )
 
-func New(lev string) *slog.Logger {
-	var level slog.Level
-	switch strings.ToUpper(lev) {
-	case "DEBUG": 
-		level = slog.LevelDebug
-	case "INFO":
-		level = slog.LevelInfo
-	case "ERROR":
-		level = slog.LevelError
-	case "WARN": 
-		level = slog.LevelDebug
-	default: 
-		level = slog.LevelInfo
-	}
+type Logger struct {
+	*slog.Logger
+}
 
-	logger := slog.HandlerOptions{
-		Level: level,
+func NewLogger(lev string) *Logger {
+	if lev == "DEBUG" {
+		logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelDebug}))
+		return &Logger{logger}
 	}
-	jsonLogger := slog.NewJSONHandler(os.Stdout, &logger)
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
 
-	return slog.New(jsonLogger)
-} 
+	return &Logger{logger}
+}
